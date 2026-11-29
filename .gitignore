@@ -1,0 +1,33 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Python / backend
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Java (if Spring Boot is used)
+target/
+.gradle/
+*.class
+
+# Docker volumes / data
+infra/data/
+*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

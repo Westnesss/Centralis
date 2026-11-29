@@ -1,0 +1,26 @@
+name: Jira Link
+
+on:
+  pull_request:
+    branches: [develop, test, main]
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  jira-link:
+    name: Jira Link
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a CENT-<N> key in the PR title (links PR to Jira)
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          # Promotion PRs (develop -> test -> main) are exempt
+          if [ "$HEAD" = "develop" ] || [ "$HEAD" = "test" ]; then
+            echo "Promotion PR, skipping"; exit 0
+          fi
+          if [[ "$TITLE" =~ ^(feat|fix|chore|docs|test)\(CENT-[0-9]+\):\ .+ ]]; then
+            echo "OK"; exit 0
+          fi
+          echo "::error::PR title must look like: feat(CENT-45): add monorepo skeleton"
+          exit 1

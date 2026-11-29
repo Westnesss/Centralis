@@ -1,0 +1,33 @@
+name: Branch Guard
+
+on:
+  pull_request:
+    branches: [develop, test, main]
+
+jobs:
+  branch-guard:
+    name: Branch Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate source branch against target branch
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          echo "PR: $HEAD -> $BASE"
+          case "$BASE" in
+            develop)
+              if [[ "$HEAD" =~ ^(feature|fix)/CENT-[0-9]+-[a-z0-9-]+$ ]]; then
+                echo "OK"; exit 0
+              fi
+              echo "::error::develop only accepts feature/CENT-<N>-<desc> or fix/CENT-<N>-<desc>"
+              exit 1 ;;
+            test)
+              [ "$HEAD" = "develop" ] && { echo "OK"; exit 0; }
+              echo "::error::test only accepts PRs from develop"
+              exit 1 ;;
+            main)
+              [ "$HEAD" = "test" ] && { echo "OK"; exit 0; }
+              echo "::error::main only accepts PRs from test"
+              exit 1 ;;
+          esac
