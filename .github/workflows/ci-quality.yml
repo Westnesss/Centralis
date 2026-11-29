@@ -1,0 +1,36 @@
+name: CI Quality
+
+on:
+  pull_request:
+    branches: [develop, test, main]
+
+jobs:
+  ci-quality:
+    name: CI Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enforce 100-line limit on source files
+        run: |
+          fail=0
+          while IFS= read -r f; do
+            n=$(wc -l < "$f")
+            if [ "$n" -gt 100 ]; then
+              echo "::error file=$f::$f has $n lines (max 100)"
+              fail=1
+            fi
+          done < <(find apps -type f \( -name '*.ts' -o -name '*.tsx' \
+            -o -name '*.js' -o -name '*.jsx' -o -name '*.py' \
+            -o -name '*.yml' -o -name '*.sh' \) \
+            -not -path '*/node_modules/*' -not -path '*/venv/*' \
+            -not -path '*/.venv/*' -not -path '*/dist/*' \
+            -not -path '*/__pycache__/*')
+          exit $fail
+
+      - name: Block committed secrets and junk
+        run: |
+          bad=$(git ls-files | grep -E '(^|/)\.env$|node_modules/|__pycache__/' || true)
+          if [ -n "$bad" ]; then
+            echo "::error::Forbidden files tracked:"; echo "$bad"; exit 1
+          fi
