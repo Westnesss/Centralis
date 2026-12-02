@@ -22,14 +22,15 @@ interface DocumentCardProps {
 }
 
 const statusStyles: Record<IndexingStatus, string> = {
-  INDEXED: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-  INDEXING: 'bg-amber-100 text-amber-800 border-amber-200',
-  PENDING: 'bg-slate-100 text-slate-700 border-slate-200',
-  FAILED: 'bg-red-100 text-red-800 border-red-200'
+  INDEXED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  INDEXING: 'bg-amberBrand/15 text-amber-800 border-amberBrand/40',
+  PENDING: 'bg-paper text-muted border-stone',
+  FAILED: 'bg-red-50 text-red-700 border-red-200'
 };
 
 /**
- * Displays a single academic PDF card with destructured props and no children.
+ * Displays a single academic PDF card matching Figma WEB-02 / MÓVIL-02
+ * using destructured props and zero children.
  */
 export const DocumentCard: React.FC<DocumentCardProps> = ({
   doc,
@@ -44,20 +45,20 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
       onClick={() => onSelect(doc)}
       className={`w-full text-left p-4 rounded-xl border transition ${
         isSelected
-          ? 'border-centralis-blue bg-blue-50/60 ring-2 ring-blue-200'
-          : 'border-slate-200 bg-white hover:border-slate-300'
+          ? 'border-terracotta bg-terracottaSoft ring-1 ring-terracotta'
+          : 'border-stone bg-white hover:border-terracotta/50'
       }`}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
-        <span className="text-xs font-bold text-centralis-blue">{courseCode}</span>
+        <span className="text-xs font-semibold text-terracotta">{courseCode}</span>
         <span
           className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusStyles[indexingStatus]}`}
         >
           {indexingStatus}
         </span>
       </div>
-      <h3 className="text-sm font-bold text-centralis-navy mb-1">{title}</h3>
-      <p className="text-xs text-slate-500">
+      <h3 className="text-sm font-semibold text-textMain mb-1">{title}</h3>
+      <p className="text-xs text-muted">
         {career} &middot; {pageCount} pages &middot; {fileSizeMb} MB
       </p>
     </button>

@@ -36,7 +36,7 @@ export const LoginForm: React.FC = () => {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
       <FormField id="loginEmail" label="Institutional Email" error={errors.email} required>
-        {(props) => <input {...props} type="email" placeholder="bjflores@uce.edu.ec" {...register('email')} />}
+        {(props) => <input {...props} type="email" placeholder="name@uce.edu.ec" {...register('email')} />}
       </FormField>
       <FormField id="loginPassword" label="Password" error={errors.password} required>
         {(props) => <input {...props} type="password" placeholder="********" {...register('password')} />}
@@ -44,9 +44,9 @@ export const LoginForm: React.FC = () => {
       <button
         type="submit"
         disabled={!isValid || isSubmitting}
-        className="w-full py-2 px-4 rounded-md bg-centralis-blue text-white text-sm font-semibold disabled:bg-slate-300"
+        className="w-full py-2.5 px-4 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold disabled:bg-stone disabled:text-muted transition"
       >
-        Sign In to Centralis
+        Sign In
       </button>
     </form>
   );
