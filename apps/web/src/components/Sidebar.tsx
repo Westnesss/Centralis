@@ -1,45 +1,52 @@
 import React from 'react';
-import { useUiStore } from '../store/useUiStore';
+import { useUiStore, WorkspaceTab } from '../store/useUiStore';
+
+const topNavItems: Array<{ id: WorkspaceTab; label: string; icon: string }> = [
+  { id: 'library', label: 'Library', icon: '📁' },
+  { id: 'chat', label: 'AI Chat', icon: '💬' },
+  { id: 'quizzes', label: 'Quizzes', icon: '❓' },
+  { id: 'upload', label: 'Upload PDF', icon: '⬆' }
+];
 
 /**
- * Desktop/Web persistent left sidebar matching Figma WEB-02 & ESCRITORIO-01
- * with warm terracotta active pill (#FBF2EE / #B4502A).
+ * Full-height left sidebar matching Figma WEB-02 & ESCRITORIO-01
+ * with warm Terracotta active pills and pinned Account link.
  */
 export const Sidebar: React.FC = () => {
-  const mode = useUiStore((state) => state.repositoryMode);
-  const setMode = useUiStore((state) => state.setRepositoryMode);
-  const setActiveView = useUiStore((state) => state.setActiveView);
+  const activeTab = useUiStore((state) => state.workspaceTab);
+  const setTab = useUiStore((state) => state.setWorkspaceTab);
 
   return (
-    <aside className="hidden md:flex flex-col justify-between w-60 bg-white border border-stone rounded-xl p-4 h-fit">
-      <div>
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-muted mb-3">
-          Library
-        </h2>
-        <nav className="flex flex-col gap-1.5">
-          {(['PERSONAL', 'FACULTY'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setMode(tab)}
-              className={`text-left px-3 py-2 rounded-lg text-sm font-medium transition ${
-                mode === tab
-                  ? 'bg-terracottaSoft text-terracotta font-semibold'
-                  : 'text-textMain hover:bg-paper'
-              }`}
-            >
-              {tab === 'PERSONAL' ? 'Personal PDFs' : 'Faculty Library'}
-            </button>
-          ))}
-        </nav>
-      </div>
+    <aside className="hidden md:flex flex-col justify-between w-56 bg-white border-r border-stone p-3 shrink-0">
+      <nav className="flex flex-col gap-1">
+        {topNavItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            onClick={() => setTab(item.id)}
+            className={`flex items-center gap-2.5 text-left px-3 py-2 rounded-lg text-sm transition ${
+              activeTab === item.id
+                ? 'bg-terracottaSoft text-terracotta font-semibold'
+                : 'text-textMain hover:bg-paper font-medium'
+            }`}
+          >
+            <span className="text-xs opacity-80">{item.icon}</span>
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
 
       <button
         type="button"
-        onClick={() => setActiveView('landing')}
-        className="mt-6 text-left px-3 py-2 rounded-lg text-xs font-medium text-muted hover:bg-paper"
+        onClick={() => setTab('account')}
+        className={`flex items-center gap-2.5 text-left px-3 py-2 rounded-lg text-sm transition ${
+          activeTab === 'account'
+            ? 'bg-terracottaSoft text-terracotta font-semibold'
+            : 'text-muted hover:bg-paper font-medium'
+        }`}
       >
-        &larr; Back to Overview
+        <span className="text-xs">👤</span>
+        <span>Account</span>
       </button>
     </aside>
   );

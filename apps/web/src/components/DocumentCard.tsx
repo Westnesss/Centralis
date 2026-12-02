@@ -21,46 +21,60 @@ interface DocumentCardProps {
   onSelect: (doc: DocumentItem) => void;
 }
 
-const statusStyles: Record<IndexingStatus, string> = {
-  INDEXED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  INDEXING: 'bg-amberBrand/15 text-amber-800 border-amberBrand/40',
-  PENDING: 'bg-paper text-muted border-stone',
-  FAILED: 'bg-red-50 text-red-700 border-red-200'
+const statusMeta: Record<IndexingStatus, { label: string; style: string }> = {
+  INDEXED: { label: 'Ready', style: 'border-emerald-600 text-emerald-700 bg-emerald-50' },
+  INDEXING: { label: 'Processing', style: 'border-blue-600 text-blue-700 bg-blue-50' },
+  PENDING: { label: 'Pending', style: 'border-stone text-muted bg-paper' },
+  FAILED: { label: 'Error', style: 'border-red-600 text-red-700 bg-red-50' }
 };
 
 /**
- * Displays a single academic PDF card matching Figma WEB-02 / MÓVIL-02
- * using destructured props and zero children.
+ * Academic PDF card matching Figma WEB-02 / MÓVIL-02 with status pill,
+ * progress bar during indexing, error border state, and zero children.
  */
-export const DocumentCard: React.FC<DocumentCardProps> = ({
-  doc,
-  isSelected,
-  onSelect
-}) => {
-  const { title, courseCode, career, pageCount, fileSizeMb, indexingStatus } = doc;
+export const DocumentCard: React.FC<DocumentCardProps> = ({ doc, isSelected, onSelect }) => {
+  const { title, pageCount, fileSizeMb, indexingStatus } = doc;
+  const isError = indexingStatus === 'FAILED';
+  const meta = statusMeta[indexingStatus];
 
   return (
     <button
       type="button"
       onClick={() => onSelect(doc)}
-      className={`w-full text-left p-4 rounded-xl border transition ${
-        isSelected
-          ? 'border-terracotta bg-terracottaSoft ring-1 ring-terracotta'
-          : 'border-stone bg-white hover:border-terracotta/50'
+      className={`w-full text-left p-4 rounded-xl border bg-white transition flex flex-col justify-between gap-3 ${
+        isError
+          ? 'border-red-600'
+          : isSelected
+            ? 'border-terracotta ring-1 ring-terracotta'
+            : 'border-stone hover:border-terracotta/60'
       }`}
     >
-      <div className="flex items-start justify-between gap-2 mb-2">
-        <span className="text-xs font-semibold text-terracotta">{courseCode}</span>
+      <div className="flex items-start gap-3">
         <span
-          className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${statusStyles[indexingStatus]}`}
+          className={`w-9 h-9 rounded-lg flex items-center justify-center text-sm font-bold shrink-0 ${
+            isError ? 'bg-red-50 text-red-600' : 'bg-terracottaSoft text-terracotta'
+          }`}
         >
-          {indexingStatus}
+          {isError ? '!' : '📄'}
+        </span>
+        <div className="flex-1 min-w-0">
+          <h3 className="text-sm font-semibold text-textMain truncate">{title}</h3>
+          <p className={`text-xs mt-0.5 ${isError ? 'text-red-600' : 'text-muted'}`}>
+            {isError ? 'Could not read pages' : `${pageCount} pages · ${fileSizeMb} MB`}
+          </p>
+        </div>
+        <span className="text-muted text-xs">&bull;&bull;&bull;</span>
+      </div>
+      {indexingStatus === 'INDEXING' && (
+        <div className="w-full h-1.5 bg-stone/50 rounded-full overflow-hidden">
+          <div className="h-full w-2/5 bg-terracotta rounded-full" />
+        </div>
+      )}
+      <div>
+        <span className={`inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${meta.style}`}>
+          {meta.label}
         </span>
       </div>
-      <h3 className="text-sm font-semibold text-textMain mb-1">{title}</h3>
-      <p className="text-xs text-muted">
-        {career} &middot; {pageCount} pages &middot; {fileSizeMb} MB
-      </p>
     </button>
   );
 };
