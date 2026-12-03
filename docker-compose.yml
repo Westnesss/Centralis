@@ -1,0 +1,68 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: centralis-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-centralis_db}
+      POSTGRES_USER: ${POSTGRES_USER:-centralis_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me_postgres_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - centralis_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-centralis_user} -d ${POSTGRES_DB:-centralis_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - centralis-net
+
+  api:
+    image: ${DOCKERHUB_USERNAME:-alexander280201}/centralis-api:qa
+    build:
+      context: ./apps/api
+      dockerfile: Dockerfile
+    container_name: centralis-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-centralis_db}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-centralis_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-change_me_postgres_password}
+      POSTGRES_HOST: postgres
+    ports:
+      - "${API_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - centralis-net
+
+  web:
+    image: ${DOCKERHUB_USERNAME:-alexander280201}/centralis-web:qa
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+    container_name: centralis-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - api
+    networks:
+      - centralis-net
+
+volumes:
+  centralis_pgdata:
+
+networks:
+  centralis-net:
+    driver: bridge
