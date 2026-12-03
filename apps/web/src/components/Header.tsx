@@ -1,69 +1,73 @@
 import React from 'react';
 import { useAuthStore } from '../store/useAuthStore';
 import { useUiStore } from '../store/useUiStore';
+import { CentralisLogo } from './CentralisLogo';
 
 /**
- * Top navigation header displaying institutional badge, repository mode selector,
- * and authentication action button.
+ * Top bar matching Figma WEB-02 / MÓVIL-02:
+ * Centralis logo, global search bar, Upload PDF Terracotta CTA, and user avatar.
  */
 export const Header: React.FC = () => {
   const user = useAuthStore((state) => state.user);
-  const logout = useAuthStore((state) => state.logout);
   const activeView = useUiStore((state) => state.activeView);
-  const mode = useUiStore((state) => state.repositoryMode);
   const setActiveView = useUiStore((state) => state.setActiveView);
-  const setMode = useUiStore((state) => state.setRepositoryMode);
+  const setTab = useUiStore((state) => state.setWorkspaceTab);
 
   return (
-    <header className="bg-centralis-navy text-white border-b border-slate-700 px-6 py-3">
-      <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => setActiveView('landing')}
-          className="flex items-center gap-2 text-left"
-        >
-          <span className="text-lg font-extrabold tracking-tight text-white">CENTRALIS</span>
-          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-centralis-blue text-white">
+    <header className="h-14 bg-white border-b border-stone px-4 sm:px-6 flex items-center justify-between gap-4">
+      <button
+        type="button"
+        onClick={() => setActiveView(user ? 'workspace' : 'landing')}
+        className="flex items-center gap-2 shrink-0"
+      >
+        <CentralisLogo />
+        {user && (
+          <span className="hidden sm:inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-terracottaSoft text-terracotta">
             @uce.edu.ec
           </span>
-        </button>
+        )}
+      </button>
 
-        <div className="flex items-center gap-3">
-          <div className="inline-flex rounded-md bg-slate-800 p-0.5 text-xs">
-            <button
-              type="button"
-              onClick={() => setMode('PERSONAL')}
-              className={`px-3 py-1 rounded ${mode === 'PERSONAL' ? 'bg-centralis-blue text-white font-semibold' : 'text-slate-300'}`}
-            >
-              Personal Mode
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('FACULTY')}
-              className={`px-3 py-1 rounded ${mode === 'FACULTY' ? 'bg-centralis-blue text-white font-semibold' : 'text-slate-300'}`}
-            >
-              Faculty Mode
-            </button>
-          </div>
-
-          {user ? (
-            <button
-              type="button"
-              onClick={logout}
-              className="text-xs px-3 py-1.5 rounded bg-slate-700 hover:bg-slate-600"
-            >
-              Sign Out ({user.email})
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setActiveView(activeView === 'auth' ? 'landing' : 'auth')}
-              className="text-xs font-semibold px-3 py-1.5 rounded bg-centralis-gold text-centralis-navy hover:opacity-90"
-            >
-              {activeView === 'auth' ? 'Back Home' : 'Sign In'}
-            </button>
-          )}
+      {activeView === 'workspace' && (
+        <div className="hidden md:block flex-1 max-w-md">
+          <input
+            type="text"
+            readOnly
+            onClick={() => setTab('library')}
+            placeholder="Search documents..."
+            className="w-full px-3.5 py-1.5 text-xs bg-white border border-stone rounded-lg text-muted cursor-pointer focus:outline-none"
+          />
         </div>
+      )}
+
+      <div className="flex items-center gap-2.5 shrink-0">
+        {user ? (
+          <>
+            <button
+              type="button"
+              onClick={() => setTab('upload')}
+              className="hidden sm:inline-flex px-3.5 py-1.5 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold transition"
+            >
+              Upload PDF
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('account')}
+              title={user.email}
+              className="w-8 h-8 rounded-full bg-terracottaSoft border border-terracotta/30 text-terracotta text-xs font-bold flex items-center justify-center"
+            >
+              {user.fullName.charAt(0).toUpperCase()}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setActiveView('auth')}
+            className="px-3.5 py-1.5 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold transition"
+          >
+            Sign In
+          </button>
+        )}
       </div>
     </header>
   );

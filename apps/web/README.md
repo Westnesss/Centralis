@@ -54,17 +54,22 @@ apps/web/
 └── src/
     ├── App.tsx                    # Stateless root shell (zero useState)
     ├── components/
-    │   ├── AppShell.tsx           # Persistent Header + main + Footer container
+    │   ├── AppShell.tsx           # Persistent layout shell (WEB-01..07)
     │   ├── ProtectedRoute.tsx     # Zustand-backed auth & landing guard
-    │   ├── Header.tsx             # @uce.edu.ec badge + Personal/Faculty toggle
+    │   ├── CentralisLogo.tsx      # Terracotta & Amber brand SVG mark
+    │   ├── Header.tsx             # Top search bar, Upload CTA & avatar
+    │   ├── Sidebar.tsx            # Full-height desktop navigation
+    │   ├── MobileNav.tsx          # Bottom tab bar for mobile viewports
     │   ├── Hero.tsx               # Institutional hero banner
     │   ├── CourseInfo.tsx         # FICA-UCE academic feature cards
     │   ├── Footer.tsx             # Institutional footer
-    │   ├── Sidebar.tsx            # Workspace repository switcher
-    │   ├── DocumentCard.tsx       # Leaf card with destructured props
-    │   ├── DocumentList.tsx       # .map() list, skeleton, empty state, Zod filter
+    │   ├── DocumentCard.tsx       # Leaf card with status pills & zero children
+    │   ├── DocumentList.tsx       # 3-col .map() grid, course filter & states
+    │   ├── AiChatPanel.tsx        # Split PDF reader + cited RAG chat (WEB-04)
+    │   ├── QuizzesPanel.tsx       # Interactive practice quiz view (WEB-05)
+    │   ├── AccountPlanPanel.tsx   # Account & plan management (WEB-07)
     │   ├── StorageQuotaBar.tsx    # Visual storage progress bar (FREE / PRO)
-    │   ├── StorageUpgradeModal.tsx# Simulated PayPal/Stripe sandbox checkout
+    │   ├── StorageUpgradeModal.tsx# Simulated PayPal/Stripe 3-step checkout
     │   ├── PdfUploadForm.tsx      # Zod-validated upload + quota gate
     │   ├── LoginForm.tsx          # Institutional login form
     │   └── RegisterForm.tsx       # Institutional registration form

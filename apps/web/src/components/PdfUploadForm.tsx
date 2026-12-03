@@ -12,7 +12,7 @@ interface PdfUploadFormProps {
 }
 
 /**
- * Validates PDF metadata and file size via Zod before checking storage quota.
+ * Validates PDF metadata and file size via Zod inside a Figma-styled dropzone.
  */
 export const PdfUploadForm: React.FC<PdfUploadFormProps> = ({
   onQuotaExceeded,
@@ -40,8 +40,12 @@ export const PdfUploadForm: React.FC<PdfUploadFormProps> = ({
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="p-4 border border-slate-200 rounded-xl bg-slate-50 space-y-3">
-      <h3 className="text-sm font-bold text-centralis-navy">Upload Academic PDF</h3>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      noValidate
+      className="p-4 border-2 border-dashed border-stone rounded-xl bg-amberBrand/5 space-y-3"
+    >
+      <h3 className="text-sm font-semibold text-textMain">Upload Academic PDF</h3>
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField id="uploadTitle" label="Document Title" error={errors.title} required>
           {(props) => <input {...props} placeholder="Software Architecture Notes" {...register('title')} />}
@@ -59,9 +63,9 @@ export const PdfUploadForm: React.FC<PdfUploadFormProps> = ({
       <button
         type="submit"
         disabled={!isValid}
-        className="px-4 py-2 rounded-md bg-centralis-blue text-white text-xs font-semibold disabled:bg-slate-300"
+        className="px-4 py-2 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold disabled:bg-stone disabled:text-muted transition"
       >
-        Validate &amp; Upload PDF
+        Upload PDF
       </button>
     </form>
   );
