@@ -1,0 +1,5 @@
+package com.centralis.api.auth;
+
+import java.util.UUID;
+
+public record UserAccount(UUID id, String email, String fullName, String passwordHash) {}
