@@ -1,0 +1,21 @@
+import React from 'react';
+import { Header } from './Header';
+import { Footer } from './Footer';
+
+interface AppShellProps {
+  children: React.ReactNode;
+}
+
+/**
+ * Container layout shell wrapping all views with persistent Header and Footer.
+ * @param props Container props with dynamic children content.
+ */
+export const AppShell: React.FC<AppShellProps> = ({ children }) => {
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+      <Header />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
+  );
+};
