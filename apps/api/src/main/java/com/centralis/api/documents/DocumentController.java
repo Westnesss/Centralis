@@ -1,8 +1,10 @@
 package com.centralis.api.documents;
 
 import com.centralis.api.auth.BearerAuth;
+import io.swagger.v3.oas.annotations.Parameter;
 import java.util.List;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -26,10 +28,10 @@ public class DocumentController {
     this.bearerAuth = bearerAuth;
   }
 
-  @PostMapping
+  @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @ResponseStatus(HttpStatus.CREATED)
   public DocumentResponse upload(
-      @RequestHeader(value = AUTH, required = false) String authorization,
+      @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization,
       @RequestParam("file") MultipartFile file,
       @RequestParam(value = "title", required = false) String title) {
     var userId = bearerAuth.requireUserId(authorization);
@@ -38,13 +40,14 @@ public class DocumentController {
 
   @GetMapping
   public List<DocumentResponse> list(
-      @RequestHeader(value = AUTH, required = false) String authorization) {
+      @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization) {
     var userId = bearerAuth.requireUserId(authorization);
     return documentService.list(userId).stream().map(DocumentResponse::from).toList();
   }
 
   @GetMapping("/quota")
-  public QuotaStatus quota(@RequestHeader(value = AUTH, required = false) String authorization) {
+  public QuotaStatus quota(
+      @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization) {
     return documentService.quota(bearerAuth.requireUserId(authorization));
   }
 }

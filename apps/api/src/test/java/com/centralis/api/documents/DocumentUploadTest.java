@@ -2,12 +2,14 @@ package com.centralis.api.documents;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
 
@@ -46,6 +48,18 @@ class DocumentUploadTest extends DocumentTestSupport {
   void nonPdfContentReturns415() throws Exception {
     String token = registerAndGetToken();
     upload(token, "just text".getBytes(), "text/plain")
+        .andExpect(status().isUnsupportedMediaType());
+  }
+
+  @Test
+  void jsonBodyInsteadOfMultipartReturns415() throws Exception {
+    String token = registerAndGetToken();
+    mockMvc
+        .perform(
+            post("/api/documents")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"file\":\"a.pdf\"}")
+                .header("Authorization", "Bearer " + token))
         .andExpect(status().isUnsupportedMediaType());
   }
 

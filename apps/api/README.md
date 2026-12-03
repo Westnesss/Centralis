@@ -45,11 +45,20 @@ Quota (FR-03): 20 documents and 100 MB per user by default. In PostgreSQL mode t
 live in the `quotas` table; in memory mode they come from `QUOTA_MAX_DOCUMENTS` and
 `QUOTA_MAX_BYTES`. A single file may not exceed 25 MB.
 
+## API documentation (Swagger / OpenAPI)
+
+- Swagger UI: `http://localhost:8080/swagger-ui.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+Log in or register first, click **Authorize** in Swagger UI and paste the returned `token`
+to try the `/api/documents` endpoints. Set `SWAGGER_ENABLED=false` to turn the docs off.
+
 ## Configuration (environment variables)
 
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `8080` | HTTP port |
+| `SWAGGER_ENABLED` | `true` | Serves Swagger UI and the OpenAPI JSON |
 | `SPRING_PROFILES_ACTIVE` | (none) | Use `postgres` for the database |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | - | PostgreSQL connection (profile `postgres`) |
 | `AUTH_TOKEN_SECRET` | dev value | Token signing secret. Required in profile `postgres` |
