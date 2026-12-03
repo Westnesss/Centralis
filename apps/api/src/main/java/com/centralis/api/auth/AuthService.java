@@ -13,23 +13,26 @@ import org.springframework.stereotype.Service;
 @Service
 public class AuthService {
 
-  private final InMemoryUserRepository repository;
+  private final UserRepository repository;
   private final EmailDomainPolicy domainPolicy;
+  private final TokenService tokenService;
   private final PasswordEncoder encoder = new BCryptPasswordEncoder();
 
-  public AuthService(InMemoryUserRepository repository, EmailDomainPolicy domainPolicy) {
+  public AuthService(
+      UserRepository repository, EmailDomainPolicy domainPolicy, TokenService tokenService) {
     this.repository = repository;
     this.domainPolicy = domainPolicy;
+    this.tokenService = tokenService;
   }
 
   public AuthResponse register(RegisterRequest request) {
     String email = requireInstitutional(request.email());
     String hash = encoder.encode(request.password());
-    UserAccount account = new UserAccount(email, request.fullName().trim(), hash);
-    if (!repository.saveIfAbsent(account)) {
-      throw new ApiException(HttpStatus.CONFLICT, "Email is already registered");
-    }
-    return new AuthResponse(email, account.fullName(), "Registration successful");
+    UserAccount account =
+        repository
+            .register(email, request.fullName().trim(), hash)
+            .orElseThrow(() -> new ApiException(HttpStatus.CONFLICT, "Email is already registered"));
+    return respond(account, "Registration successful");
   }
 
   public AuthResponse login(LoginRequest request) {
@@ -39,7 +42,12 @@ public class AuthService {
             .findByEmail(email)
             .filter(user -> encoder.matches(request.password(), user.passwordHash()))
             .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Invalid credentials"));
-    return new AuthResponse(email, account.fullName(), "Login successful");
+    return respond(account, "Login successful");
+  }
+
+  private AuthResponse respond(UserAccount account, String message) {
+    String token = tokenService.issue(account.id());
+    return new AuthResponse(account.email(), account.fullName(), message, token);
   }
 
   private String requireInstitutional(String rawEmail) {
