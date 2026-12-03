@@ -1,4 +1,4 @@
-﻿name: Build Mobile APK (CENT-66)
+name: Build Mobile APK (CENT-66)
 on:
   push:
     branches:
@@ -11,7 +11,7 @@ jobs:
       matrix:
         include:
           - env: qa
-            api_url: https://wh9mfiqce.execute-api.us-east-1.amazonaws.com
+            api_url: https://wh9mfiqce3.execute-api.us-east-1.amazonaws.com
             artifact_name: centralis-mobile-apk-qa
           - env: prod
             api_url: https://swc0qw85tf.execute-api.us-east-1.amazonaws.com
