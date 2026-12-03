@@ -1,10 +1,21 @@
-﻿name: Build Mobile APK
+﻿name: Build Mobile APK (CENT-66)
 on:
   push:
-    branches: [feature/CENT-61-mobile-apk]
+    branches:
+      - feature/CENT-61-mobile-apk
+  workflow_dispatch:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - env: qa
+            api_url: https://wh9mfiqce.execute-api.us-east-1.amazonaws.com
+            artifact_name: centralis-mobile-apk-qa
+          - env: prod
+            api_url: https://swc0qw85tf.execute-api.us-east-1.amazonaws.com
+            artifact_name: centralis-mobile-apk-prod
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -14,10 +25,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - run: cd apps/web && npm install && VITE_API_BASE_URL=http://34.192.171.95:8080 npm run build
-      - run: cd apps/mobile && npm install && npx cap add android && npx cap sync android
-      - run: cd apps/mobile/android && chmod +x gradlew && ./gradlew assembleDebug
+      - name: Build web bundle for ${{ matrix.env }}
+        run: cd apps/web && npm install && VITE_API_BASE_URL=${{ matrix.api_url }} npm run build
+      - name: Add and sync Capacitor Android project
+        run: cd apps/mobile && npm install && npx cap add android && npx cap sync android
+      - name: Compile debug APK
+        run: cd apps/mobile/android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: centralis-mobile-apk
+          name: ${{ matrix.artifact_name }}
           path: apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk
