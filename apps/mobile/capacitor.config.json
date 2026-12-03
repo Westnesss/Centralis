@@ -1,1 +1,1 @@
-﻿{"appId":"ec.edu.uce.centralis","appName":"Centralis","webDir":"../web/dist","server":{"androidScheme":"http","cleartext":true}}
+﻿{"appId":"ec.edu.uce.centralis","appName":"Centralis","webDir":"../web/dist","server":{"androidScheme":"https"}}

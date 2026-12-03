@@ -6,3 +6,4 @@ Android wrapper built with Capacitor over @centralis/web.
 Run 
 pm install and 
 pm run apk:debug. Output: ndroid/app/build/outputs/apk/debug/app-debug.apk.
+
