@@ -53,9 +53,9 @@ export const RegisterForm: React.FC = () => {
       <button
         type="submit"
         disabled={!isValid || isSubmitting}
-        className="w-full py-2 px-4 rounded-md bg-centralis-blue text-white text-sm font-semibold disabled:bg-slate-300"
+        className="w-full py-2.5 px-4 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold disabled:bg-stone disabled:text-muted transition"
       >
-        Create Institutional Account
+        Create Account
       </button>
     </form>
   );
