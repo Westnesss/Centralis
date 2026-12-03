@@ -28,7 +28,7 @@ export const registrationSchema = z.object({
     .string()
     .min(1, 'Please select your academic engineering program')
     .refine(
-      (val) => institutionalCareers.includes(val as any),
+      (val) => (institutionalCareers as readonly string[]).includes(val),
       {
         message: 'Selected program is not an accredited FICA engineering degree'
       }
