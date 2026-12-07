@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,13 +26,25 @@ public class DocumentService {
     this.storage = storage;
   }
 
-  public DocumentRecord upload(UUID userId, MultipartFile file, String title) {
+  public DocumentRecord upload(UUID userId, MultipartFile file, String title, UUID subjectId) {
     byte[] content = readPdf(file);
     String fileName = cleanFileName(file.getOriginalFilename());
     UUID id = UUID.randomUUID();
+    Instant now = Instant.now();
     DocumentRecord record =
         new DocumentRecord(
-            id, userId, cleanTitle(title, fileName), fileName, content.length, "UPLOADED", Instant.now());
+            id,
+            userId,
+            subjectId,
+            cleanTitle(title, fileName),
+            fileName,
+            content.length,
+            "UPLOADED",
+            userId,
+            now,
+            userId,
+            now,
+            null);
 
     storage.save(userId, id, content);
     boolean stored;
@@ -48,8 +61,27 @@ public class DocumentService {
     return record;
   }
 
-  public List<DocumentRecord> list(UUID userId) {
-    return repository.findByOwner(userId);
+  public List<DocumentRecord> list(UUID userId, String query, String status, UUID subjectId, int page, int size) {
+    int safePage = Math.max(0, page);
+    int safeSize = Math.min(100, Math.max(1, size));
+    String q = (query == null || query.isBlank()) ? null : query.trim().toLowerCase(Locale.ROOT);
+    String st = (status == null || status.isBlank()) ? null : status.trim().toUpperCase(Locale.ROOT);
+
+    return repository.findByOwner(userId).stream()
+        .filter(d -> q == null || d.title().toLowerCase(Locale.ROOT).contains(q)
+            || d.fileName().toLowerCase(Locale.ROOT).contains(q))
+        .filter(d -> st == null || d.status().equalsIgnoreCase(st))
+        .filter(d -> subjectId == null || subjectId.equals(d.subjectId()))
+        .skip((long) safePage * safeSize)
+        .limit(safeSize)
+        .toList();
+  }
+
+  public void softDelete(UUID userId, UUID documentId) {
+    boolean deleted = repository.softDelete(userId, documentId);
+    if (!deleted) {
+      throw new ApiException(HttpStatus.NOT_FOUND, "Document not found or already deleted");
+    }
   }
 
   public QuotaStatus quota(UUID userId) {
