@@ -1,6 +1,5 @@
 package com.centralis.api.realtime;
 
-import java.util.Map;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
