@@ -1,5 +1,6 @@
 package com.centralis.api.auth;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,8 +21,30 @@ public class InMemoryUserRepository implements UserRepository {
   }
 
   @Override
+  public Optional<UserAccount> findById(UUID id) {
+    return users.values().stream().filter(u -> u.id().equals(id)).findFirst();
+  }
+
+  @Override
   public Optional<UserAccount> register(String email, String fullName, String passwordHash) {
-    UserAccount account = new UserAccount(UUID.randomUUID(), email, fullName, passwordHash);
+    String role = users.isEmpty() ? "ADMIN" : "STUDENT";
+    UserAccount account = new UserAccount(UUID.randomUUID(), email, fullName, passwordHash, role);
     return users.putIfAbsent(email, account) == null ? Optional.of(account) : Optional.empty();
+  }
+
+  @Override
+  public List<UserAccount> findAll() {
+    return List.copyOf(users.values());
+  }
+
+  @Override
+  public boolean updateRole(UUID userId, String role) {
+    Optional<UserAccount> existing = findById(userId);
+    if (existing.isEmpty()) {
+      return false;
+    }
+    UserAccount u = existing.get();
+    users.put(u.email(), new UserAccount(u.id(), u.email(), u.fullName(), u.passwordHash(), role));
+    return true;
   }
 }
