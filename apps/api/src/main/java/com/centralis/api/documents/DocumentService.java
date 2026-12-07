@@ -1,13 +1,16 @@
 package com.centralis.api.documents;
 
 import com.centralis.api.error.ApiException;
+import com.centralis.api.realtime.NotificationBroadcaster;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -20,10 +23,20 @@ public class DocumentService {
 
   private final DocumentRepository repository;
   private final LocalFileStorage storage;
+  private final NotificationBroadcaster broadcaster;
 
-  public DocumentService(DocumentRepository repository, LocalFileStorage storage) {
+  @Autowired
+  public DocumentService(
+      DocumentRepository repository,
+      LocalFileStorage storage,
+      NotificationBroadcaster broadcaster) {
     this.repository = repository;
     this.storage = storage;
+    this.broadcaster = broadcaster;
+  }
+
+  public DocumentService(DocumentRepository repository, LocalFileStorage storage) {
+    this(repository, storage, null);
   }
 
   public DocumentRecord upload(UUID userId, MultipartFile file, String title, UUID subjectId) {
@@ -58,6 +71,12 @@ public class DocumentService {
       storage.delete(userId, id);
       throw new ApiException(HttpStatus.PAYLOAD_TOO_LARGE, "Storage quota exceeded");
     }
+    if (broadcaster != null) {
+      broadcaster.broadcast(
+          "DOCUMENT_UPLOADED",
+          "Uploaded " + record.title(),
+          Map.of("documentId", id.toString(), "ownerId", userId.toString()));
+    }
     return record;
   }
 
@@ -81,6 +100,12 @@ public class DocumentService {
     boolean deleted = repository.softDelete(userId, documentId);
     if (!deleted) {
       throw new ApiException(HttpStatus.NOT_FOUND, "Document not found or already deleted");
+    }
+    if (broadcaster != null) {
+      broadcaster.broadcast(
+          "DOCUMENT_DELETED",
+          "Soft-deleted document " + documentId,
+          Map.of("documentId", documentId.toString(), "ownerId", userId.toString()));
     }
   }
 
