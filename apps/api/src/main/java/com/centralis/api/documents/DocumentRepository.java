@@ -10,5 +10,8 @@ public interface DocumentRepository {
 
   List<DocumentRecord> findByOwner(UUID ownerId);
 
+  /** Soft-deletes a document (status = 'DELETED', sets deleted_at) and releases quota. */
+  boolean softDelete(UUID ownerId, UUID documentId);
+
   QuotaStatus getQuota(UUID ownerId);
 }
