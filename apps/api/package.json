@@ -1,0 +1,10 @@
+{
+  "name": "@centralis/api",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "build": "mvn package -DskipTests -B",
+    "test": "mvn test -B",
+    "lint": "mvn validate -B"
+  }
+}
