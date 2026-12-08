@@ -1,17 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Centralis AWS Infrastructure Health Check (CENT-54) ==="
+echo "=== Centralis AWS Infrastructure Health Check (CENT-86) ==="
 
 ENDPOINTS=(
-  "QA_WEB_EIP|http://34.192.171.95"
-  "QA_API_EIP|http://34.192.171.95:8080/actuator/health"
-  "QA_ALB_API|http://centralis-alb-qa-387455905.us-east-1.elb.amazonaws.com:8080/actuator/health"
-  "QA_APIGW|https://wh9mfiqce3.execute-api.us-east-1.amazonaws.com/actuator/health"
-  "PROD_WEB_EIP|http://34.200.33.132"
-  "PROD_API_EIP|http://34.200.33.132:8080/actuator/health"
-  "PROD_ALB_API|http://centralis-alb-prod-54472196.us-east-1.elb.amazonaws.com:8080/actuator/health"
-  "PROD_APIGW|https://swc0qw85tf.execute-api.us-east-1.amazonaws.com/actuator/health"
+  "QA_WEB_S3|http://centralis-web-qa-279204838745.s3-website-us-east-1.amazonaws.com"
+  "QA_ALB_API|http://centralis-alb-qa-84135005.us-east-1.elb.amazonaws.com:8080/actuator/health"
+  "QA_APIGW|https://eb3nns9gvk.execute-api.us-east-1.amazonaws.com/actuator/health"
+  "PROD_WEB_S3|http://centralis-web-prod-279204838745.s3-website-us-east-1.amazonaws.com"
+  "PROD_ALB_API|http://centralis-alb-prod-250721904.us-east-1.elb.amazonaws.com:8080/actuator/health"
+  "PROD_APIGW|https://8r6gr6ygl6.execute-api.us-east-1.amazonaws.com/actuator/health"
 )
 
 FAILED=0
