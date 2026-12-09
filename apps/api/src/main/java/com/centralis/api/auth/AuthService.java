@@ -5,6 +5,7 @@ import com.centralis.api.auth.dto.LoginRequest;
 import com.centralis.api.auth.dto.RegisterRequest;
 import com.centralis.api.error.ApiException;
 import java.util.Locale;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -45,9 +46,19 @@ public class AuthService {
     return respond(account, "Login successful");
   }
 
+  public Optional<UserAccount> authenticateBasic(String rawEmail, String rawPassword) {
+    if (rawEmail == null || rawPassword == null || !domainPolicy.isInstitutional(rawEmail)) {
+      return Optional.empty();
+    }
+    String normalized = rawEmail.trim().toLowerCase(Locale.ROOT);
+    return repository
+        .findByEmail(normalized)
+        .filter(user -> encoder.matches(rawPassword, user.passwordHash()));
+  }
+
   private AuthResponse respond(UserAccount account, String message) {
     String token = tokenService.issue(account.id());
-    return new AuthResponse(account.email(), account.fullName(), message, token);
+    return new AuthResponse(account.email(), account.fullName(), account.role(), message, token);
   }
 
   private String requireInstitutional(String rawEmail) {

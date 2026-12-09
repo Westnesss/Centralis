@@ -3,9 +3,12 @@ package com.centralis.api.documents;
 import com.centralis.api.auth.BearerAuth;
 import io.swagger.v3.oas.annotations.Parameter;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,16 +36,33 @@ public class DocumentController {
   public DocumentResponse upload(
       @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization,
       @RequestParam("file") MultipartFile file,
-      @RequestParam(value = "title", required = false) String title) {
+      @RequestParam(value = "title", required = false) String title,
+      @RequestParam(value = "subjectId", required = false) UUID subjectId) {
     var userId = bearerAuth.requireUserId(authorization);
-    return DocumentResponse.from(documentService.upload(userId, file, title));
+    return DocumentResponse.from(documentService.upload(userId, file, title, subjectId));
   }
 
   @GetMapping
   public List<DocumentResponse> list(
-      @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization) {
+      @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization,
+      @RequestParam(value = "q", required = false) String query,
+      @RequestParam(value = "status", required = false) String status,
+      @RequestParam(value = "subjectId", required = false) UUID subjectId,
+      @RequestParam(value = "page", defaultValue = "0") int page,
+      @RequestParam(value = "size", defaultValue = "20") int size) {
     var userId = bearerAuth.requireUserId(authorization);
-    return documentService.list(userId).stream().map(DocumentResponse::from).toList();
+    return documentService.list(userId, query, status, subjectId, page, size).stream()
+        .map(DocumentResponse::from)
+        .toList();
+  }
+
+  @DeleteMapping("/{id}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  public void softDelete(
+      @Parameter(hidden = true) @RequestHeader(value = AUTH, required = false) String authorization,
+      @PathVariable("id") UUID id) {
+    var userId = bearerAuth.requireUserId(authorization);
+    documentService.softDelete(userId, id);
   }
 
   @GetMapping("/quota")

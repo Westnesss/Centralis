@@ -1,13 +1,18 @@
-# Live Production SSH Deployment Runbook (CENT-65)
+# Live Production SSH Deployment Runbook (CENT-86)
 
-Execute via SSH on `centralis-ec2-prod` (`34.200.33.132`) after merging `test` into `main`:
+Execute via SSH on `centralis-ec2-prod` (`44.205.25.149`) after promoting `test` into `main`:
 
 ```bash
-ssh -i ~/.ssh/centralis-key.pem ubuntu@34.200.33.132
+ssh -i ~/.ssh/labsuser.pem ubuntu@44.205.25.149
 
-docker stop centralis-web centralis-api || true
-docker rm centralis-web centralis-api || true
-docker pull alexander280201/centralis-web:prod
-docker pull alexander280201/centralis-api:prod
-docker run -d --restart unless-stopped --name centralis-api -p 8080:8080 --env-file ~/.env alexander280201/centralis-api:prod
-docker run -d --restart unless-stopped --name centralis-web -p 80:80 alexander280201/centralis-web:prod
+export DOCKERHUB_USERNAME=bryanflores001
+export IMAGE_TAG=prod
+
+docker stop centralis-web 2>/dev/null || true
+docker rm centralis-web 2>/dev/null || true
+
+docker compose pull api
+docker compose up -d --no-deps --force-recreate postgres chromadb api
+docker ps
+curl -s http://localhost:8080/actuator/health
+```
