@@ -1,16 +1,13 @@
 import axios from 'axios';
+import { env } from '../config/env';
 import { useAuthStore } from '../store/useAuthStore';
-
-const apiBaseUrl =
-  import.meta.env.VITE_API_BASE_URL ||
-  import.meta.env.VITE_API_URL ||
-  'http://localhost:8080';
 
 /**
  * Pre-configured Axios client for Centralis Core API communication.
+ * The base URL comes from VITE_API_URL (empty means the same origin as the page).
  */
 export const apiClient = axios.create({
-  baseURL: apiBaseUrl,
+  baseURL: env.apiUrl,
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json'
