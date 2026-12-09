@@ -20,7 +20,7 @@ jobs:
       - name: Lint and build apps/web
         working-directory: apps/web
         run: |
-          rm -f package-lock.json
+          rm -f ../../package-lock.json
           npm install --no-audit --no-fund
           npm run lint
           npm run build
@@ -83,7 +83,7 @@ jobs:
           VITE_API_BASE_URL: ${{ steps.env.outputs.apigw }}
           VITE_API_URL: ${{ steps.env.outputs.apigw }}
         run: |
-          rm -f package-lock.json
+          rm -f ../../package-lock.json
           npm install --no-audit --no-fund
           npm run build
 
