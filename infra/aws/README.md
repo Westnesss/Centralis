@@ -1,16 +1,15 @@
-cat << 'EOF' > infra/aws/README.md
-# Centralis — AWS Academy Infrastructure (CENT-64)
+# Centralis — AWS Academy Infrastructure (CENT-86)
 
 - **Region:** `us-east-1` (N. Virginia)
 - **IAM Role:** `LabRole` / `LabInstanceProfile`
+- **Security Groups:** `centralis-alb-sg` (`sg-0661d1e96df2d53de`), `centralis-ec2-sg` (`sg-0b1b2ea2d531b935d`)
 - **QA Environment (`test` branch):**
-  - Instance: `centralis-ec2-qa` (`i-0e20e415109d567a8`, `t3.small`)
-  - Elastic IP: `34.192.171.95`
-  - ALB DNS: `http://centralis-alb-qa-387455905.us-east-1.elb.amazonaws.com`
-  - API Gateway: `https://wh9mfiqce3.execute-api.us-east-1.amazonaws.com`
+  - Static Web (S3): `http://centralis-web-qa-279204838745.s3-website-us-east-1.amazonaws.com`
+  - EC2 Backend (`t3.small`): `centralis-ec2-qa` (`i-02a8176131261c7e6`), Elastic IP `184.198.157.43` (SSH only)
+  - ALB DNS: `http://centralis-alb-qa-84135005.us-east-1.elb.amazonaws.com`
+  - API Gateway: `https://eb3nns9gvk.execute-api.us-east-1.amazonaws.com`
 - **Production Environment (`main` branch):**
-  - Instance: `centralis-ec2-prod` (`i-07302c28081849724`, `t3.small`)
-  - Elastic IP: `34.200.33.132`
-  - ALB DNS: `http://centralis-alb-prod-54472196.us-east-1.elb.amazonaws.com`
-  - API Gateway: `https://swc0qw85tf.execute-api.us-east-1.amazonaws.com`
-EOF
+  - Static Web (S3): `http://centralis-web-prod-279204838745.s3-website-us-east-1.amazonaws.com`
+  - EC2 Backend (`t3.small`): `centralis-ec2-prod` (`i-0d1f597ff1967badc`), Elastic IP `44.205.25.149` (SSH only)
+  - ALB DNS: `http://centralis-alb-prod-250721904.us-east-1.elb.amazonaws.com`
+  - API Gateway: `https://8r6gr6ygl6.execute-api.us-east-1.amazonaws.com`

@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
-import { useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { getDocumentsByMode, filterDocumentsByCourse } from '../data/documents';
-import { filterSchema, FilterFormData } from '../data/filterSchema';
+import React, { useMemo } from 'react';
+import { filterDocumentsByCourse, getDocumentsByMode } from '../data/documents';
+import { toCardDocument } from '../data/documentMapper';
+import { useDocuments } from '../hooks/useDocuments';
+import { useFilterStore } from '../store/useFilterStore';
 import { useUiStore } from '../store/useUiStore';
 import { DocumentCard, DocumentItem } from './DocumentCard';
+import { DocumentFilters } from './DocumentFilters';
+import { QueryErrorNotice } from './QueryErrorNotice';
 
 interface DocumentListProps {
   isLoading?: boolean;
@@ -14,8 +16,9 @@ interface DocumentListProps {
 }
 
 /**
- * Renders filtered academic documents in a 3-column grid (WEB-02) using
- * .map() with stable doc.id keys, course filter, skeleton, and empty state.
+ * Library grid (WEB-02). Personal documents come from the API through TanStack Query,
+ * faculty documents are still curated static data. Uses stable doc.id keys,
+ * a skeleton while loading and an empty state.
  */
 export const DocumentList: React.FC<DocumentListProps> = ({
   isLoading = false,
@@ -24,58 +27,30 @@ export const DocumentList: React.FC<DocumentListProps> = ({
   onRequestUpload
 }) => {
   const mode = useUiStore((state) => state.repositoryMode);
-  const setMode = useUiStore((state) => state.setRepositoryMode);
-  const [courseFilter, setCourseFilter] = useState('ALL');
-  const { register, control, formState: { errors } } = useForm<FilterFormData>({
-    resolver: zodResolver(filterSchema),
-    mode: 'onChange',
-    defaultValues: { query: '' }
-  });
+  const query = useFilterStore((state) => state.query);
+  const courseFilter = useFilterStore((state) => state.courseFilter);
+  const documents = useDocuments();
+  const isPersonal = mode === 'PERSONAL';
 
-  const query = useWatch({ control, name: 'query' }) || '';
-  const modeDocs = getDocumentsByMode(mode);
+  const personalDocs = useMemo(() => (documents.data ?? []).map(toCardDocument), [documents.data]);
+  const modeDocs: DocumentItem[] = isPersonal
+    ? personalDocs
+    : (getDocumentsByMode('FACULTY') as DocumentItem[]);
   const byCourse = courseFilter === 'ALL'
     ? modeDocs
-    : modeDocs.filter((d: DocumentItem) => d.courseCode === courseFilter);
-  const filteredDocs = errors.query ? byCourse : filterDocumentsByCourse(byCourse, query);
+    : modeDocs.filter((d) => d.courseCode === courseFilter);
+  const filteredDocs: DocumentItem[] = filterDocumentsByCourse(byCourse, query);
+  const loading = isLoading || (isPersonal && documents.isLoading);
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
-        <input
-          type="text"
-          aria-invalid={!!errors.query}
-          placeholder="Search documents..."
-          className="px-3.5 py-2 text-xs bg-white border border-stone rounded-lg flex-1 min-w-[180px] focus:outline-none focus:border-terracotta"
-          {...register('query')}
-        />
-        <select
-          value={courseFilter}
-          onChange={(e) => setCourseFilter(e.target.value)}
-          className="px-3 py-2 text-xs bg-white border border-stone rounded-lg text-textMain focus:outline-none"
-        >
-          <option value="ALL">All courses</option>
-          <option value="ISW-701">ISW-701</option>
-          <option value="ISW-702">ISW-702</option>
-          <option value="ISW-703">ISW-703</option>
-        </select>
-        <div className="inline-flex rounded-lg bg-white border border-stone p-0.5 text-xs">
-          {(['PERSONAL', 'FACULTY'] as const).map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => setMode(tab)}
-              className={`px-3 py-1.5 rounded-md font-semibold ${
-                mode === tab ? 'bg-terracottaSoft text-terracotta' : 'text-muted'
-              }`}
-            >
-              {tab === 'PERSONAL' ? 'Personal' : 'Faculty'}
-            </button>
-          ))}
-        </div>
-      </div>
-      {errors.query && <p role="alert" className="text-xs text-red-600">{errors.query.message}</p>}
-      {isLoading ? (
+      <DocumentFilters />
+      <QueryErrorNotice
+        isError={isPersonal && documents.isError}
+        hasCachedData={Boolean(documents.data)}
+        onRetry={() => void documents.refetch()}
+      />
+      {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((id) => <div key={id} className="h-28 rounded-xl bg-stone/40 animate-pulse" />)}
         </div>
@@ -88,7 +63,7 @@ export const DocumentList: React.FC<DocumentListProps> = ({
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredDocs.map((doc: DocumentItem) => (
+          {filteredDocs.map((doc) => (
             <DocumentCard key={doc.id} doc={doc} isSelected={doc.id === selectedDocId} onSelect={onSelectDocument} />
           ))}
         </div>
