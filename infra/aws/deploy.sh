@@ -2,32 +2,25 @@
 set -euo pipefail
 
 ENV_TAG="${1:-}"
-DOCKERHUB_USER="${DOCKERHUB_USERNAME:-alexander280201}"
+DOCKERHUB_USER="${DOCKERHUB_USERNAME:-bryanflores001}"
 
 if [[ "$ENV_TAG" != "qa" && "$ENV_TAG" != "prod" ]]; then
   echo "Usage: ./deploy.sh <qa|prod>"
   exit 1
 fi
 
-echo "=== Deploying Centralis ($ENV_TAG) from $DOCKERHUB_USER ==="
+echo "=== Deploying Centralis Backend ($ENV_TAG) from $DOCKERHUB_USER ==="
 
-docker pull "${DOCKERHUB_USER}/centralis-api:${ENV_TAG}"
-docker pull "${DOCKERHUB_USER}/centralis-web:${ENV_TAG}"
+# Retire legacy EC2 web container (frontend now hosted on Amazon S3)
+docker stop centralis-web 2>/dev/null || true
+docker rm centralis-web 2>/dev/null || true
 
-docker stop centralis-web centralis-api 2>/dev/null || true
-docker rm centralis-web centralis-api 2>/dev/null || true
+export DOCKERHUB_USERNAME="$DOCKERHUB_USER"
+export IMAGE_TAG="$ENV_TAG"
 
-docker run -d --restart unless-stopped \
-  --name centralis-api \
-  -p 8080:8080 \
-  --env-file ~/.env \
-  "${DOCKERHUB_USER}/centralis-api:${ENV_TAG}"
-
-docker run -d --restart unless-stopped \
-  --name centralis-web \
-  -p 80:80 \
-  "${DOCKERHUB_USER}/centralis-web:${ENV_TAG}"
+docker compose pull api
+docker compose up -d --no-deps --force-recreate postgres chromadb api
 
 echo "Waiting for API health check..."
-sleep 8
+sleep 10
 curl -fsS http://localhost:8080/actuator/health && echo -e "\nDeployment ($ENV_TAG) successful!"
