@@ -9,7 +9,7 @@ import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** OpenAPI metadata and the bearer-token security scheme shown in Swagger UI. */
+/** OpenAPI metadata and bearer-token security scheme shown in Swagger UI. */
 @Configuration
 public class OpenApiConfig {
 
@@ -20,8 +20,8 @@ public class OpenApiConfig {
     Info info =
         new Info()
             .title("Centralis API")
-            .version("0.2.0")
-            .description("Authentication and document upload (with storage quota) endpoints.");
+            .version("0.3.0")
+            .description("Centralis Sprint 3 API: Auth, RBAC, Documents, Subjects, GraphQL & Webhooks.");
     SecurityScheme bearer =
         new SecurityScheme()
             .type(SecurityScheme.Type.HTTP)
@@ -31,15 +31,17 @@ public class OpenApiConfig {
     return new OpenAPI().info(info).components(new Components().addSecuritySchemes(BEARER, bearer));
   }
 
-  /** Marks the document endpoints as protected so Swagger UI sends the token. */
+  /** Marks protected endpoints so Swagger UI sends the Bearer token. */
   @Bean
-  public OpenApiCustomizer documentsSecurityCustomizer() {
+  public OpenApiCustomizer protectedEndpointsSecurityCustomizer() {
     return openApi ->
         openApi
             .getPaths()
             .forEach(
                 (path, item) -> {
-                  if (path.startsWith("/api/documents")) {
+                  if (path.startsWith("/api/documents")
+                      || path.startsWith("/api/subjects")
+                      || path.startsWith("/api/admin")) {
                     item.readOperations()
                         .forEach(op -> op.addSecurityItem(new SecurityRequirement().addList(BEARER)));
                   }
