@@ -2,19 +2,19 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema, RegisterFormData } from '../data/authSchema';
+import { useRegister } from '../hooks/useAuthMutations';
 import { institutionalCareers } from '../poc/validationSchema';
-import { useAuthStore } from '../store/useAuthStore';
-import { useUiStore } from '../store/useUiStore';
+import { getErrorMessage } from '../services/apiError';
 import { FormField } from '../poc/FormField';
 
 /**
- * Institutional registration form enforcing @uce.edu.ec email domain via Zod.
+ * Institutional registration form: Zod validates @uce.edu.ec, then the real API is called.
+ * The career field is collected for the UI only; the API does not store it yet.
  */
 export const RegisterForm: React.FC = () => {
-  const setAuth = useAuthStore((state) => state.setAuth);
-  const setActiveView = useUiStore((state) => state.setActiveView);
+  const registerUser = useRegister();
 
-  const { register, handleSubmit, formState: { errors, isValid, isSubmitting } } =
+  const { register, handleSubmit, formState: { errors, isValid } } =
     useForm<RegisterFormData>({
       resolver: zodResolver(registerSchema),
       mode: 'onTouched',
@@ -22,11 +22,7 @@ export const RegisterForm: React.FC = () => {
     });
 
   const onSubmit = (data: RegisterFormData) => {
-    setAuth(
-      { id: 'usr-uce-02', fullName: data.fullName, email: data.email, role: 'STUDENT' },
-      'mock-jwt-token'
-    );
-    setActiveView('workspace');
+    registerUser.mutate({ email: data.email, password: data.password, fullName: data.fullName });
   };
 
   return (
@@ -50,12 +46,15 @@ export const RegisterForm: React.FC = () => {
       <FormField id="regPassword" label="Password" error={errors.password} required>
         {(props) => <input {...props} type="password" placeholder="********" {...register('password')} />}
       </FormField>
+      {registerUser.isError && (
+        <p role="alert" className="text-xs text-red-600">{getErrorMessage(registerUser.error)}</p>
+      )}
       <button
         type="submit"
-        disabled={!isValid || isSubmitting}
+        disabled={!isValid || registerUser.isPending}
         className="w-full py-2.5 px-4 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-sm font-semibold disabled:bg-stone disabled:text-muted transition"
       >
-        Create Account
+        {registerUser.isPending ? 'Creating account...' : 'Create Account'}
       </button>
     </form>
   );

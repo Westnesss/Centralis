@@ -47,3 +47,10 @@ export const createQueryClient = (): QueryClient =>
   });
 
 export const queryClient = createQueryClient();
+
+// Never show one user's cached data to the next user: clear the cache on logout.
+useAuthStore.subscribe((state, previous) => {
+  if (previous.user && !state.user) {
+    queryClient.clear();
+  }
+});
