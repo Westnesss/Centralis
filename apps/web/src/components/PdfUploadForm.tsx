@@ -2,7 +2,10 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { STORAGE_PLANS } from '../data/plans';
-import { createUploadSchema, UploadFormData } from '../data/uploadSchema';
+import { createPdfUploadSchema, PdfUploadFormData } from '../data/uploadSchema';
+import { useQuota } from '../hooks/useQuota';
+import { useUploadDocument } from '../hooks/useUploadDocument';
+import { getErrorMessage, getStatus } from '../services/apiError';
 import { useAuthStore } from '../store/useAuthStore';
 import { FormField } from '../poc/FormField';
 
@@ -12,31 +15,44 @@ interface PdfUploadFormProps {
 }
 
 /**
- * Validates PDF metadata and file size via Zod inside a Figma-styled dropzone.
+ * Real PDF upload: Zod validates the selected file, then the API stores it.
+ * The API answers 413 when the storage quota is exceeded.
  */
 export const PdfUploadForm: React.FC<PdfUploadFormProps> = ({
   onQuotaExceeded,
   onSuccess
 }) => {
   const plan = useAuthStore((state) => state.plan);
-  const usedStorageMb = useAuthStore((state) => state.usedStorageMb);
-  const addUsedStorage = useAuthStore((state) => state.addUsedStorage);
   const activePlan = STORAGE_PLANS[plan];
+  const quota = useQuota();
+  const upload = useUploadDocument();
 
-  const { register, handleSubmit, reset, formState: { errors, isValid } } = useForm<UploadFormData>({
-    resolver: zodResolver(createUploadSchema(activePlan.maxFileSizeMb)),
+  const { register, handleSubmit, reset, formState: { errors, isValid } } = useForm<PdfUploadFormData>({
+    resolver: zodResolver(createPdfUploadSchema(activePlan.maxFileSizeMb)),
     mode: 'onTouched',
-    defaultValues: { title: '', courseCode: 'ISW-702', fileName: '', fileSizeMb: 5 }
+    defaultValues: { title: '', courseCode: 'ISW-702' }
   });
 
-  const onSubmit = (data: UploadFormData) => {
-    if (usedStorageMb + data.fileSizeMb > activePlan.limitMb) {
-      onQuotaExceeded(`Uploading ${data.fileSizeMb} MB exceeds your ${activePlan.limitMb} MB ${plan} quota.`);
+  const onSubmit = (data: PdfUploadFormData) => {
+    const current = quota.data;
+    if (current && current.usedBytes + data.file.size > current.maxBytes) {
+      onQuotaExceeded('This file exceeds your remaining storage quota.');
       return;
     }
-    addUsedStorage(data.fileSizeMb);
-    onSuccess(data.title);
-    reset();
+    upload.mutate(
+      { file: data.file, title: data.title },
+      {
+        onSuccess: () => {
+          onSuccess(data.title);
+          reset();
+        },
+        onError: (error) => {
+          if (getStatus(error) === 413) {
+            onQuotaExceeded(getErrorMessage(error));
+          }
+        }
+      }
+    );
   };
 
   return (
@@ -53,19 +69,19 @@ export const PdfUploadForm: React.FC<PdfUploadFormProps> = ({
         <FormField id="uploadCourse" label="Course Code" error={errors.courseCode} required>
           {(props) => <input {...props} placeholder="ISW-702" {...register('courseCode')} />}
         </FormField>
-        <FormField id="uploadFile" label="PDF File Name" error={errors.fileName} required>
-          {(props) => <input {...props} placeholder="notes.pdf" {...register('fileName')} />}
-        </FormField>
-        <FormField id="uploadSize" label="Size (MB)" error={errors.fileSizeMb} required>
-          {(props) => <input {...props} type="number" step="0.1" {...register('fileSizeMb', { valueAsNumber: true })} />}
+        <FormField id="uploadFile" label="PDF File" error={errors.file} required>
+          {(props) => <input {...props} type="file" accept="application/pdf,.pdf" {...register('file')} />}
         </FormField>
       </div>
+      {upload.isError && (
+        <p role="alert" className="text-xs text-red-600">{getErrorMessage(upload.error)}</p>
+      )}
       <button
         type="submit"
-        disabled={!isValid}
+        disabled={!isValid || upload.isPending}
         className="px-4 py-2 rounded-lg bg-terracotta hover:bg-terracottaDark text-white text-xs font-semibold disabled:bg-stone disabled:text-muted transition"
       >
-        Upload PDF
+        {upload.isPending ? 'Uploading...' : 'Upload PDF'}
       </button>
     </form>
   );
