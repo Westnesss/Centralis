@@ -1,5 +1,10 @@
 import { useMutation } from '@tanstack/react-query';
-import { loginRequest, registerRequest } from '../services/authApi';
+import {
+  loginRequest,
+  registerRequest,
+  type LoginPayload,
+  type RegisterPayload
+} from '../services/authApi';
 import { toAuthUser } from '../services/session';
 import type { AuthResponse } from '../services/types';
 import { useAuthStore } from '../store/useAuthStore';
@@ -17,10 +22,16 @@ const useStartSession = () => {
 
 export const useLogin = () => {
   const startSession = useStartSession();
-  return useMutation({ mutationFn: loginRequest, onSuccess: startSession });
+  return useMutation({
+    mutationFn: (payload: LoginPayload) => loginRequest(payload),
+    onSuccess: startSession
+  });
 };
 
 export const useRegister = () => {
   const startSession = useStartSession();
-  return useMutation({ mutationFn: registerRequest, onSuccess: startSession });
+  return useMutation({
+    mutationFn: (payload: RegisterPayload) => registerRequest(payload),
+    onSuccess: startSession
+  });
 };
