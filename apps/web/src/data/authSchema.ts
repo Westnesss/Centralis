@@ -1,14 +1,16 @@
 import { z } from 'zod';
+import { env } from '../config/env';
 
-/** Institutional domain accepted by Centralis. */
-export const INSTITUTIONAL_DOMAIN = '@uce.edu.ec';
+/** Institutional domain accepted by Centralis (VITE_ALLOWED_DOMAIN, default uce.edu.ec). */
+export const INSTITUTIONAL_DOMAIN = `@${env.allowedDomain}`;
 
 const uceEmailField = z
   .string()
   .trim()
   .toLowerCase()
+  .email('Invalid email address format.')
   .refine((value) => value.endsWith(INSTITUTIONAL_DOMAIN), {
-    message: 'Only @uce.edu.ec institutional emails are allowed.'
+    message: `Only ${INSTITUTIONAL_DOMAIN} institutional emails are allowed.`
   });
 
 /**

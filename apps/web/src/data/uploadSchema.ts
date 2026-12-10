@@ -9,6 +9,12 @@ const courseCodeField = z
   .trim()
   .regex(/^[A-Z]{3}-\d{3}$/, 'Use course code format like ISW-702.');
 
+/** An <input type="file"> gives a FileList: keep only its first File. */
+const firstFile = (value: unknown): unknown =>
+  value && typeof value === 'object' && 'length' in value && 'item' in value
+    ? (value as FileList)[0]
+    : value;
+
 /**
  * Legacy schema (typed file name and size). Kept for existing imports.
  * @param maxFileSizeMb Maximum allowed single file size in megabytes.
@@ -33,11 +39,10 @@ export function createUploadSchema(maxFileSizeMb: number) {
 
 /**
  * Schema for the real upload form: validates the selected PDF file itself.
- * A FileList coming from an <input type="file"> is reduced to its first File.
  */
 export function createPdfUploadSchema(maxFileSizeMb: number) {
   const pdfFile = z.preprocess(
-    (value) => (value instanceof FileList ? value[0] : value),
+    firstFile,
     z
       .instanceof(File, { message: 'Select a PDF file.' })
       .refine((file) => file.name.toLowerCase().endsWith('.pdf'), {
