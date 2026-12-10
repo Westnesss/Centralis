@@ -31,11 +31,13 @@ const statusMeta: Record<IndexingStatus, { label: string; style: string }> = {
 /**
  * Academic PDF card matching Figma WEB-02 / MÓVIL-02 with status pill,
  * progress bar during indexing, error border state, and zero children.
+ * The page count is only shown when it is known (API documents do not have it yet).
  */
 export const DocumentCard: React.FC<DocumentCardProps> = ({ doc, isSelected, onSelect }) => {
   const { title, pageCount, fileSizeMb, indexingStatus } = doc;
   const isError = indexingStatus === 'FAILED';
   const meta = statusMeta[indexingStatus];
+  const pagesLabel = pageCount > 0 ? `${pageCount} pages · ` : '';
 
   return (
     <button
@@ -60,7 +62,7 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({ doc, isSelected, onS
         <div className="flex-1 min-w-0">
           <h3 className="text-sm font-semibold text-textMain truncate">{title}</h3>
           <p className={`text-xs mt-0.5 ${isError ? 'text-red-600' : 'text-muted'}`}>
-            {isError ? 'Could not read pages' : `${pageCount} pages · ${fileSizeMb} MB`}
+            {isError ? 'Could not read pages' : `${pagesLabel}${fileSizeMb} MB`}
           </p>
         </div>
         <span className="text-muted text-xs">&bull;&bull;&bull;</span>
